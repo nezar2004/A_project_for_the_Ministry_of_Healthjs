@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { initializeApp, cert, getApps } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
@@ -18,8 +19,15 @@ export async function loadCatalog({hospitalId,departmentId,doctorId}) {
   for(const value of [hospitalId,departmentId,doctorId])if(typeof value!=="string"||!value||value.length>128||value.includes("/"))throw new BookingError(400,"اختيار الجهة الطبية غير صالح.");
   const path="https://firestore.googleapis.com/v1/projects/dataofhosp/databases/(default)/documents/hospitals/"+encodeURIComponent(hospitalId);
   const paths=[path,path+"/departments/"+encodeURIComponent(departmentId),path+"/departments/"+encodeURIComponent(departmentId)+"/doctors/"+encodeURIComponent(doctorId)];
-  const docs=await Promise.all(paths.map(async url=>{
-    const response=await fetch(url,{signal:AbortSignal.timeout(10000)});
+  const catalogRoot = "https://firestore.googleapis.com/v1/projects/dataofhosp/databases/(default)/documents/";
+  const flatId = value => createHash("sha256").update(value).digest("hex");
+  const departmentPath = "hospitals/" + hospitalId + "/departments/" + departmentId;
+  const preferredPaths = [path, catalogRoot + "departments/" + flatId(departmentPath), catalogRoot + "doctors/" + flatId(departmentPath + "/doctors/" + doctorId)];
+  const docs=await Promise.all(paths.map(async (url, index)=>{
+    let response=await fetch(preferredPaths[index],{signal:AbortSignal.timeout(10000)});
+    if (response.status === 404 && preferredPaths[index] !== url) {
+      response = await fetch(url, {signal: AbortSignal.timeout(10000)});
+    }
     if(!response.ok)throw new BookingError(response.status===404?404:503,"تعذر التحقق من سجل الجهة الطبية.");
     const result=await response.json();
     return Object.fromEntries(Object.entries(result.fields||{}).map(([k,v])=>[k,decodeValue(v)]));
