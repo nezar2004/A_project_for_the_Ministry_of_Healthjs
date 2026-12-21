@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {loadCatalog} from "../firebase-backend.js";
+import {loadCatalog} from "../server/firebase-backend.js";
 
 test("flat catalog resolves legacy booking identifiers without nested reads", async () => {
   const original = globalThis.fetch;

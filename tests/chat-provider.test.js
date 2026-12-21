@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {generateChatReply} from '../chat-provider.js';
+import test from 'node:test';import assert from 'node:assert/strict';import {generateChatReply} from '../bot/chat-provider.js';
 const args={apiKey:'fake',model:'test',question:'Hello',instructions:'Keep boundaries',pause:async()=>{}};
 const ok=(text='answer')=>({ok:true,json:async()=>({candidates:[{content:{parts:[{text}]}}]})});
 test('temporary provider rejection retries once and recovers',async()=>{let calls=0;const reply=await generateChatReply({...args,fetchImpl:async()=>++calls===1?{ok:false,status:503,json:async()=>({})}:ok()});assert.equal(reply,'answer');assert.equal(calls,2)});

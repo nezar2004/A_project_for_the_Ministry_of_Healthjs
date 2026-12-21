@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import express from 'express';import {patientLoginRouter} from '../patient-login.js';
+import test from 'node:test';import assert from 'node:assert/strict';import express from 'express';import {patientLoginRouter} from '../server/patient-login.js';
 async function harness(fn,{emails=['patient@example.test'],verified=true}={}) {
  let reads=0,calls=0;
  const query={where(field,op,id){assert.equal(field,'nationalID');assert.equal(op,'==');assert.equal(id,'1234567890');return this},limit(n){assert.equal(n,2);return this},async get(){reads++;return{docs:emails.map(email=>({data:()=>({email})}))}}};

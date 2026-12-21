@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {initializeApp,deleteApp} from 'firebase-admin/app';
 import {getFirestore} from 'firebase-admin/firestore';
-import {createBookingService} from '../booking-service.js';
+import {createBookingService} from '../server/booking-service.js';
 test('real Firestore transactions preserve conflicts, mirrors and doctor workflow',async()=>{
  assert.equal(process.env.FIRESTORE_EMULATOR_HOST,'127.0.0.1:8089');
  const app=initializeApp({projectId:'demo-amal-bookings'},'booking-integration');const db=getFirestore(app);

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createBookingService } from "../booking-service.js";
+import { createBookingService } from "../server/booking-service.js";
 const patient={uid:"patient-a",email:"patient@example.test",project:"nabdapp-3a077"};
 const other={uid:"patient-b",email:"other@example.test",project:"nabdapp-3a077"};
 const doctor={uid:"doctor-a",email:"doctor@example.test",project:"dataofhosp"};
